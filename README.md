@@ -40,3 +40,23 @@ bayan --include ./a ./b --level 0 --verbose
     ./build/bayan --help
 
 Пакет: `cd build && cpack -C Release` (tar.gz на Linux/macOS, zip на Windows).
+
+
+cd C:\Users\Mohammed\Downloads\bayan\bayan
+$env:Path = "C:\msys64\ucrt64\bin;" + $env:Path
+mkdir demo\sub -Force
+[IO.File]::WriteAllText("$PWD\demo\world.txt", "Hello, World`n")
+[IO.File]::WriteAllText("$PWD\demo\sub\copy.txt", "Hello, World`n")
+[IO.File]::WriteAllText("$PWD\demo\cpp.txt", "Hello, C++!!`n")
+
+
+.\bayan.exe --help
+
+.\bayan.exe -i demo -S 5 -v
+
+.\bayan.exe -i demo -l 0 -v
+.\bayan.exe -i demo -e demo\sub -v
+.\bayan.exe -i demo -M "*.TXT" -H md5 -v
+
+[IO.File]::WriteAllText("$PWD\demo\cpp2.txt", "Hello, C++!!`n")
+.\bayan.exe -i demo -S 5
