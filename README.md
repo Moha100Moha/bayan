@@ -41,7 +41,7 @@ bayan --include ./a ./b --level 0 --verbose
 
 Пакет: `cd build && cpack -C Release` (tar.gz на Linux/macOS, zip на Windows).
 
-
+git add .
 cd C:\Users\Mohammed\Downloads\bayan\bayan
 $env:Path = "C:\msys64\ucrt64\bin;" + $env:Path
 mkdir demo\sub -Force

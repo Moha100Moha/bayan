@@ -1,4 +1,3 @@
-@'
 name: build
 
 on:
@@ -89,4 +88,3 @@ jobs:
           name: bayan v0.1.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           files: dist/*
-'@ | Set-Content -Path .github\workflows\build.yml -Encoding utf8
