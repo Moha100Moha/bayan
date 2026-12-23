@@ -1,5 +1,3 @@
-cd C:\Users\Mohammed\Downloads\bayan\bayan
-@'
 cmake_minimum_required(VERSION 3.16)
 project(bayan VERSION 0.1.0 LANGUAGES CXX)
 
@@ -34,4 +32,3 @@ endif()
 set(CPACK_PACKAGE_NAME bayan)
 set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
 include(CPack)
-'@ | Set-Content -Path CMakeLists.txt -Encoding ascii
