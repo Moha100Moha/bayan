@@ -1,0 +1,95 @@
+name: build
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  build:
+    name: build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            experimental: false
+          - os: macos-latest
+            experimental: false
+          - os: windows-latest
+            experimental: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Boost (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libboost-program-options-dev libboost-filesystem-dev libboost-regex-dev
+
+      - name: Install Boost (macOS)
+        if: runner.os == 'macOS'
+        run: brew install boost
+
+      - name: Install Boost (Windows, vcpkg)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: vcpkg install boost-program-options boost-filesystem boost-regex boost-crc boost-uuid --triplet x64-windows
+
+      - name: Configure
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+          else
+            cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          fi
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Smoke test (find duplicates)
+        shell: bash
+        run: |
+          BIN=build/bayan
+          [ -f build/Release/bayan.exe ] && BIN=build/Release/bayan.exe
+          mkdir -p demo/sub
+          printf 'Hello, World\n' > demo/a.txt
+          printf 'Hello, World\n' > demo/sub/b.txt
+          printf 'Hello, C++\n'   > demo/c.txt
+          "$BIN" --help
+          "$BIN" -i demo -v | tee out.txt
+          grep -q "a.txt" out.txt && grep -q "b.txt" out.txt
+          ! grep -q "c.txt" out.txt
+
+      - name: Package
+        shell: bash
+        run: cd build && cpack -C Release
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: bayan-${{ matrix.os }}
+          path: |
+            build/bayan-*.tar.gz
+            build/bayan-*.zip
+          if-no-files-found: warn
+
+  release:
+    name: publish release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
